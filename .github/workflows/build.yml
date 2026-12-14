@@ -1,0 +1,40 @@
+
+name: Build UltraPowers
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Superpowers-Paper-1.21.11-Source.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Maven
+        uses: stCarolas/setup-maven@v5
+        with:
+          maven-version: '3.9.9'
+
+      - name: Extract ZIP
+        run: unzip -q Superpowers-Paper-1.21.11-Source.zip
+
+      - name: Build plugin
+        run: mvn -f Superpowers/pom.xml clean package
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: UltraPowers-JAR
+          path: Superpowers/target/Superpowers-1.0.0.jar
